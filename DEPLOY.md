@@ -32,6 +32,8 @@ npx wrangler secret put REPPO_EVAL_KEY
 
 The EPC token is not needed by the live page.
 
+The two Graph Sharding graph ids are in `vars` in `wrangler.jsonc` (they are not secrets). Each graph run needs about $10.23 of SERV credit on hand; below that, checks fall back to the single-call prompts.
+
 ## 5. Deploy
 
 ```bash

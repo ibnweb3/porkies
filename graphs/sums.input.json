@@ -1,0 +1,1 @@
+{"type":"object","properties":{"claim":{"type":"string","description":"The advert's claim, as worded"},"evidence":{"type":"string","description":"Figures, sources and small print the advertiser gave"}},"required":["claim","evidence"],"additionalProperties":false}

@@ -1,0 +1,722 @@
+{
+ "about": "Benchmark items through the live path on SERV Graph Sharding (graph 1 proposes sums, code computes them, graph 2 judges), Reppo not called. est_cost_usd = token counts at GPT-5.4 Mini rates (upper bound).",
+ "summary": {
+  "items_done": 15,
+  "items_total": 24,
+  "correct": 10,
+  "flawed_caught": 10,
+  "flawed_n": 10,
+  "sound_wrongly_flagged": 5,
+  "sound_n": 5,
+  "differs_from_single_call": 1,
+  "est_cost_usd_total": 0.5847,
+  "p50_ms_sums": 11454,
+  "p50_ms_verdict": 23411,
+  "spent_this_session_est": 0.0171,
+  "stopped": "limit: ran 1"
+ },
+ "rows": [
+  {
+   "id": "cbre-yields",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0699,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "fd181fd0-3c01-466b-8862-ad8aee91e657",
+     "ms": 30828,
+     "usage": {
+      "input_tokens": 5753,
+      "output_tokens": 4322,
+      "total_tokens": 10075,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 3506
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "80478e11-aadb-4d21-9d1e-519c494a2641",
+     "ms": 35342,
+     "usage": {
+      "input_tokens": 9882,
+      "output_tokens": 4728,
+      "total_tokens": 14610,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 3568
+      }
+     }
+    }
+   ],
+   "n_calcs": 5,
+   "calcs": [
+    "925-745 = 180",
+    "1335-1115 = 220",
+    "2500-1750 = 750",
+    "4.9%-3.9% = 0.010000000000000002",
+    "4.6%-4.5% = 0.0010000000000000009"
+   ],
+   "error": null,
+   "note": "test call, run by hand"
+  },
+  {
+   "id": "newbuild-forecast",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0794,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "f3d3afa1-5e06-468f-96c3-65ead2f13d09",
+     "ms": 32500,
+     "usage": {
+      "input_tokens": 5671,
+      "output_tokens": 5033,
+      "total_tokens": 10704,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 4300
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "57b92c5c-5e5e-41a9-936f-8d237a3062a6",
+     "ms": 41295,
+     "usage": {
+      "input_tokens": 8839,
+      "output_tokens": 5954,
+      "total_tokens": 14793,
+      "input_tokens_details": {
+       "cached_tokens": 1135
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 5181
+      }
+     }
+    }
+   ],
+   "n_calcs": 3,
+   "calcs": [
+    "43000/430000*100% = 0.1",
+    "462787-430000 = 32,787",
+    "32787/43000*100% = 0.763"
+   ],
+   "error": null
+  },
+  {
+   "id": "connectuk-roi",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0721,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "def10e2b-0c93-4c32-a309-a072b2d52001",
+     "ms": 31679,
+     "usage": {
+      "input_tokens": 4978,
+      "output_tokens": 5002,
+      "total_tokens": 9980,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 4388
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "8e5ccadb-fe4d-4bf0-a33d-d89ecf808b48",
+     "ms": 39018,
+     "usage": {
+      "input_tokens": 8746,
+      "output_tokens": 4905,
+      "total_tokens": 13651,
+      "input_tokens_details": {
+       "cached_tokens": 1135
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 4085
+      }
+     }
+    }
+   ],
+   "n_calcs": 3,
+   "calcs": [
+    "(48500-25000)/25000 = 0.94",
+    "(138500-25000)/25000 = 4.54",
+    "(1242000-950000)/950000-30% = 0.007"
+   ],
+   "error": null
+  },
+  {
+   "id": "connectuk-auction",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0172,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "9c1df857-1c2a-477f-b9bd-471ede64aaa2",
+     "ms": 1948,
+     "usage": {
+      "input_tokens": 2213,
+      "output_tokens": 108,
+      "total_tokens": 2321,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 52
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "81f812ee-5346-4de5-80cd-91897b40aeac",
+     "ms": 11268,
+     "usage": {
+      "input_tokens": 7757,
+      "output_tokens": 1275,
+      "total_tokens": 9032,
+      "input_tokens_details": {
+       "cached_tokens": 1135
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 761
+      }
+     }
+    }
+   ],
+   "n_calcs": 0,
+   "calcs": [],
+   "error": null
+  },
+  {
+   "id": "landprofits-profits",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.019,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "308a9e6a-1289-4981-b495-5cc7e24eb232",
+     "ms": 5941,
+     "usage": {
+      "input_tokens": 2627,
+      "output_tokens": 785,
+      "total_tokens": 3412,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 516
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "22487670-d4c2-406c-8102-b2e5ac0a25b1",
+     "ms": 12696,
+     "usage": {
+      "input_tokens": 7839,
+      "output_tokens": 1172,
+      "total_tokens": 9011,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 699
+      }
+     }
+    }
+   ],
+   "n_calcs": 0,
+   "calcs": [],
+   "error": null
+  },
+  {
+   "id": "churchill-energy",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0231,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "735a71fe-844a-45c5-909d-6354c450ea1f",
+     "ms": 6197,
+     "usage": {
+      "input_tokens": 2799,
+      "output_tokens": 825,
+      "total_tokens": 3624,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 516
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "faaa3585-6536-4211-9798-70477e4d220c",
+     "ms": 16528,
+     "usage": {
+      "input_tokens": 8194,
+      "output_tokens": 1727,
+      "total_tokens": 9921,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 1045
+      }
+     }
+    }
+   ],
+   "n_calcs": 0,
+   "calcs": [],
+   "error": null
+  },
+  {
+   "id": "churchill-total",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0449,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "66e5df83-ee61-4af2-9fbe-10c2e7e1170c",
+     "ms": 19911,
+     "usage": {
+      "input_tokens": 4392,
+      "output_tokens": 2376,
+      "total_tokens": 6768,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 1979
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "5b8750a7-23d4-4d95-8e58-bef820e8c6bb",
+     "ms": 29062,
+     "usage": {
+      "input_tokens": 8377,
+      "output_tokens": 3522,
+      "total_tokens": 11899,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 2775
+      }
+     }
+    }
+   ],
+   "n_calcs": 1,
+   "calcs": [
+    "(2300-2260)*(2740-2300) = 17,600"
+   ],
+   "error": null
+  },
+  {
+   "id": "hkl-higher",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0555,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "80f75e16-1776-417d-8cec-3f9610042e62",
+     "ms": 21892,
+     "usage": {
+      "input_tokens": 4431,
+      "output_tokens": 2755,
+      "total_tokens": 7186,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 2266
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "3a989b77-2f6a-436a-acb1-a0d1a08a20d6",
+     "ms": 41173,
+     "usage": {
+      "input_tokens": 8789,
+      "output_tokens": 4832,
+      "total_tokens": 13621,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 4045
+      }
+     }
+    }
+   ],
+   "n_calcs": 3,
+   "calcs": [
+    "10.8%-10% = 0.008",
+    "10.6%-10% = 0.006",
+    "5.9%-10% = -0.041"
+   ],
+   "error": null
+  },
+  {
+   "id": "hkl-sevendays",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0339,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "d28fc6f8-14ce-4083-8fb4-68f924e3c332",
+     "ms": 8161,
+     "usage": {
+      "input_tokens": 3583,
+      "output_tokens": 776,
+      "total_tokens": 4359,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 569
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "0d014210-4527-4531-bced-de79d6b829d9",
+     "ms": 28193,
+     "usage": {
+      "input_tokens": 7822,
+      "output_tokens": 3508,
+      "total_tokens": 11330,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 2978
+      }
+     }
+    }
+   ],
+   "n_calcs": 1,
+   "calcs": [
+    "7-7 = 0"
+   ],
+   "error": null
+  },
+  {
+   "id": "hkl-fees",
+   "label": "sound",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": false,
+   "est_cost_usd": 0.0217,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "5ca0f52d-92c2-4b81-9fb0-300ea9a9466c",
+     "ms": 5762,
+     "usage": {
+      "input_tokens": 2311,
+      "output_tokens": 474,
+      "total_tokens": 2785,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 379
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "0dcd2cad-1bce-4416-9510-7325435fd389",
+     "ms": 22798,
+     "usage": {
+      "input_tokens": 8038,
+      "output_tokens": 1956,
+      "total_tokens": 9994,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 1319
+      }
+     }
+    }
+   ],
+   "n_calcs": 0,
+   "calcs": [],
+   "error": null
+  },
+  {
+   "id": "pb-saving",
+   "label": "flawed",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": true,
+   "est_cost_usd": 0.0371,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "bda6229e-6b25-4a9e-94fd-71a4ee594050",
+     "ms": 11454,
+     "usage": {
+      "input_tokens": 4293,
+      "output_tokens": 1397,
+      "total_tokens": 5690,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 1032
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "599ee2ed-e3b5-465b-ba46-6e35fc9dacd3",
+     "ms": 23411,
+     "usage": {
+      "input_tokens": 8383,
+      "output_tokens": 3216,
+      "total_tokens": 11599,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 2466
+      }
+     }
+    }
+   ],
+   "n_calcs": 1,
+   "calcs": [
+    "303190*1.5%-4158 = 389.85"
+   ],
+   "error": null
+  },
+  {
+   "id": "pb-thousands",
+   "label": "sound",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": false,
+   "est_cost_usd": 0.0391,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "d97d8a35-de25-45e1-9120-eed6a0564ecf",
+     "ms": 13080,
+     "usage": {
+      "input_tokens": 3073,
+      "output_tokens": 1816,
+      "total_tokens": 4889,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 1350
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "7cf7de6c-bbe3-4ad5-a252-76679bae7033",
+     "ms": 27628,
+     "usage": {
+      "input_tokens": 8385,
+      "output_tokens": 3320,
+      "total_tokens": 11705,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 2456
+      }
+     }
+    }
+   ],
+   "n_calcs": 0,
+   "calcs": [],
+   "error": null
+  },
+  {
+   "id": "remax-personal",
+   "label": "sound",
+   "graphs": "not_supported",
+   "single_call": "supported",
+   "correct": false,
+   "est_cost_usd": 0.0362,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "2056f891-2d5c-4deb-9bc8-fbc70cd1946d",
+     "ms": 21546,
+     "usage": {
+      "input_tokens": 3810,
+      "output_tokens": 2394,
+      "total_tokens": 6204,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 2157
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "fcec3378-b624-40e1-8146-dc30327db457",
+     "ms": 22311,
+     "usage": {
+      "input_tokens": 7795,
+      "output_tokens": 2237,
+      "total_tokens": 10032,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 1726
+      }
+     }
+    }
+   ],
+   "n_calcs": 1,
+   "calcs": [
+    "3 = 3"
+   ],
+   "error": null
+  },
+  {
+   "id": "remax-viewings",
+   "label": "sound",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": false,
+   "est_cost_usd": 0.0185,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "2964dbb6-62f8-475d-8603-acc48294dfc9",
+     "ms": 3567,
+     "usage": {
+      "input_tokens": 2300,
+      "output_tokens": 373,
+      "total_tokens": 2673,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 254
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "2ecf2306-63ea-40d8-968c-deba48c194e9",
+     "ms": 14190,
+     "usage": {
+      "input_tokens": 7705,
+      "output_tokens": 1585,
+      "total_tokens": 9290,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 1087
+      }
+     }
+    }
+   ],
+   "n_calcs": 0,
+   "calcs": [],
+   "error": null
+  },
+  {
+   "id": "remax-number1",
+   "label": "sound",
+   "graphs": "not_supported",
+   "single_call": "not_supported",
+   "correct": false,
+   "est_cost_usd": 0.0171,
+   "runs": [
+    {
+     "graph": "sums",
+     "runId": "757c3486-54f4-483b-93fe-9fa295fb9dc5",
+     "ms": 2738,
+     "usage": {
+      "input_tokens": 2226,
+      "output_tokens": 243,
+      "total_tokens": 2469,
+      "input_tokens_details": {
+       "cached_tokens": 0
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 155
+      }
+     }
+    },
+    {
+     "graph": "verdict",
+     "runId": "4d473639-57e4-4606-9002-19c47de400e4",
+     "ms": 14116,
+     "usage": {
+      "input_tokens": 7586,
+      "output_tokens": 1508,
+      "total_tokens": 9094,
+      "input_tokens_details": {
+       "cached_tokens": 3567
+      },
+      "output_tokens_details": {
+       "reasoning_tokens": 1041
+      }
+     }
+    }
+   ],
+   "n_calcs": 0,
+   "calcs": [],
+   "error": null
+  }
+ ]
+}

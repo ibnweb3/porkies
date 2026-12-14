@@ -5,7 +5,8 @@
   // The static site, with /api/* handled by the Worker (keys stay server-side as secrets).
   "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   // Live-check limits: per visitor per day, and for everyone per day.
-  "vars": { "LIMIT_IP": "2", "LIMIT_DAY": "40" },
+  // GRAPH_SUMS / GRAPH_VERDICT: the two SERV Graph Sharding graphs (ids are not secrets). Remove them to use the single-call prompts.
+  "vars": { "LIMIT_IP": "2", "LIMIT_DAY": "40", "GRAPH_SUMS": "gr_4b802391618cbebf", "GRAPH_VERDICT": "gr_6f50a181a773194f" },
   // Stores the daily usage counters so limits survive restarts.
   "kv_namespaces": [{ "binding": "LIMITS", "id": "f68c2002dd90419aa4be7272d3c12cc2" }]
 }

@@ -12,6 +12,8 @@ const port = Number(process.env.PORT ?? 4195);
 const env: Env = {
   SERV_API_KEY: process.env.SERV_API_KEY,
   REPPO_EVAL_KEY: process.env.REPPO_EVAL_KEY,
+  GRAPH_SUMS: process.env.GRAPH_SUMS || undefined,
+  GRAPH_VERDICT: process.env.GRAPH_VERDICT || undefined,
   LIMIT_IP: process.env.LIMIT_IP ?? "20", // generous while debugging; the deployed default is 2
   LIMIT_DAY: process.env.LIMIT_DAY ?? "200",
 };

@@ -79,6 +79,57 @@ test("check: verdict is normalised and trimmed", async () => {
   assert.ok(j.assessment.reasoning.length <= 1500 && j.assessment.missing_or_unsupported.length <= 8 && j.assessment.missing_or_unsupported[0].length <= 300);
 });
 
+/* ---------- Graph Sharding path (GRAPH_SUMS / GRAPH_VERDICT set) ---------- */
+function mockGraphs({ hold = null, guardFinish = "stop" } = {}) {
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url); calls.push({ url: u, init });
+    if (u.endsWith("/v1/responses")) {
+      const body = JSON.parse(init.body);
+      assert.match(body.model, /^gr_/); const input = JSON.parse(body.instructions);
+      if (hold === "all" || (hold === "verdict" && "verified_arithmetic" in input)) return new Response(JSON.stringify({ error: { message: "estimated maximum cost is $10.23", type: "billing_error" } }), { status: 402 });
+      const out = "verified_arithmetic" in input ? { verdict: "supported", confidence: 0.8, reasoning: "From the graph.", missing_or_unsupported: [] } : { calculations: [{ label: "Commission", expression: "303190*1.5%" }] };
+      return new Response(JSON.stringify({ output_text: JSON.stringify(out), usage: { input_tokens: 10, output_tokens: 5 } }), { status: 200, headers: { "x-openserv-request-id": "run-1" } });
+    }
+    if (u.includes("openserv.ai")) {
+      const body = JSON.parse(init.body);
+      assert.equal(body.tools?.[0]?.function?.name, "serv_prompt_guard", "every chat call must carry the prompt guard");
+      if (body.max_completion_tokens === 16) return servReply("ok", guardFinish); // the guard pre-check
+      return servReply(/find arithmetic/.test(body.messages[0].content) ? { calculations: [] } : { verdict: "not_supported", confidence: 0.5, reasoning: "From the single call.", missing_or_unsupported: [] });
+    }
+    if (u.includes("eval.reppo.xyz")) return new Response(JSON.stringify({ id: "abc123XYZ" }), { status: 201 });
+    throw new Error("unexpected fetch " + u);
+  };
+  return calls;
+}
+const genv = () => env({ GRAPH_SUMS: "gr_4b802391618cbebf", GRAPH_VERDICT: "gr_6f50a181a773194f" });
+
+test("graphs: guard first, then both graphs; code still does the sums", async () => {
+  const calls = mockGraphs();
+  const j = await (await handle(post(good), genv())).json();
+  assert.equal(j.engine, "graphs"); assert.equal(j.fallback, null); assert.equal(j.runs.length, 2);
+  assert.equal(j.calcs[0].display, "4,547.85"); assert.equal(j.assessment.reasoning, "From the graph.");
+  const serv = calls.filter((c) => c.url.includes("openserv"));
+  assert.ok(!serv[0].url.endsWith("/v1/responses"), "the guard pre-check runs before any graph");
+});
+test("graphs: guard blocks before any graph runs", async () => {
+  const calls = mockGraphs({ guardFinish: "content_filter" });
+  const r = await handle(post(good), genv());
+  assert.equal(r.status, 400); assert.equal(calls.filter((c) => c.url.endsWith("/v1/responses")).length, 0);
+});
+test("graphs: a credit hold on the verdict graph falls back to the single call, and says so", async () => {
+  mockGraphs({ hold: "verdict" });
+  const j = await (await handle(post(good), genv())).json();
+  assert.equal(j.ok, true); assert.equal(j.engine, "mixed"); assert.match(j.fallback, /refused for credit/);
+  assert.equal(j.assessment.reasoning, "From the single call.");
+});
+test("graphs: a credit hold on the first graph runs everything as single calls", async () => {
+  const calls = mockGraphs({ hold: "all" });
+  const j = await (await handle(post(good), genv())).json();
+  assert.equal(j.engine, "single-call"); assert.match(j.fallback, /sums graph/);
+  assert.equal(calls.filter((c) => c.url.endsWith("/v1/responses")).length, 1, "no second graph call after a hold");
+});
+
 test("check: the SERV prompt guard blocking text gives a clear 400", async () => {
   mockFetch({ servFinish: "content_filter" });
   const r = await handle(post(good), env()); const j = await r.json();

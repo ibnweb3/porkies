@@ -1,0 +1,1 @@
+{"type":"object","properties":{"calculations":{"type":"array","maxItems":5,"items":{"type":"object","properties":{"label":{"type":"string"},"expression":{"type":"string"}},"required":["label","expression"],"additionalProperties":false}}},"required":["calculations"],"additionalProperties":false}

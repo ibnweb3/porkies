@@ -11,11 +11,14 @@ export interface Env {
   LIMITS?: KV;
   LIMIT_IP?: string; // checks per visitor per day (default 2)
   LIMIT_DAY?: string; // checks for everyone per day (default 40)
+  GRAPH_SUMS?: string; // gr_ id of the "find the sums" graph
+  GRAPH_VERDICT?: string; // gr_ id of the "verdict" graph
 }
 
 const SERV_URL = "https://inference-api.openserv.ai/v1/chat/completions";
 const REPPO_URL = "https://eval.reppo.xyz/api/v1/agents/evals";
 const MODEL = "gpt-5.4-mini";
+const GUARD_MODEL = "gpt-6-luna";
 const MAX_CLAIM = 1200;
 const MAX_EVIDENCE = 2500;
 
@@ -53,6 +56,22 @@ const fmt = (n: number) => (Math.abs(n) >= 1000 ? Math.round(n * 100) / 100 : Ma
 
 /* ---------- SERV Reasoning ---------- */
 class GuardError extends Error {}
+/** OpenServ refuses a graph run (HTTP 402) unless the balance covers its worst-case cost (a flat ~$10.23 hold). */
+export class CreditHoldError extends Error {}
+
+/** Graph calls cannot carry SERV's guard marker, so the graph path screens the stranger's text first with one
+    small guarded call on the cheapest model (the reply is capped at a few tokens; only the guard's verdict matters). */
+async function guard(env: Env, claim: string, evidence: string): Promise<void> {
+  const res = await fetch(SERV_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.SERV_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: GUARD_MODEL, max_completion_tokens: 16, tools: [{ type: "function", function: { name: "serv_prompt_guard" } }], messages: [{ role: "system", content: VERDICT_SYSTEM + ' Reply with the single word "ok".' }, { role: "user", content: `CLAIM: ${claim}\n\nEVIDENCE: ${evidence}` }] }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!res.ok) throw new Error(`The safety check could not run (HTTP ${res.status})`);
+  const j = (await res.json()) as { choices?: Array<{ finish_reason?: string }> };
+  if (j.choices?.[0]?.finish_reason === "content_filter") throw new GuardError("blocked by the SERV prompt guard");
+}
 
 async function serv(env: Env, system: string, user: string): Promise<Record<string, unknown>> {
   if (!env.SERV_API_KEY) throw new Error("SERV key missing");
@@ -77,6 +96,41 @@ async function serv(env: Env, system: string, user: string): Promise<Record<stri
     } catch (e) { if (e instanceof GuardError) throw e; last = (e as Error).message; await new Promise((r) => setTimeout(r, 1500)); }
   }
   throw new Error("The AI is not answering right now (" + last + ")");
+}
+
+/* ---------- SERV Graph Sharding ----------
+   Each prompt below also exists as a graph (graphs/*.prompt.md): SERV splits it into script, decision
+   and agent steps. A graph is called like a model on /v1/responses, with its gr_ id as the model name
+   and the run input as JSON in `instructions`. When GRAPH_SUMS / GRAPH_VERDICT are set, they run the
+   live check; otherwise the single-call prompts below do. */
+const SERV_RESPONSES_URL = "https://inference-api.openserv.ai/v1/responses";
+export interface GraphRun { output: Record<string, unknown>; runId: string | null; ms: number; usage: { input_tokens?: number; output_tokens?: number; input_tokens_details?: { cached_tokens?: number } } | null }
+
+export async function graph(env: Env, id: string, input: Record<string, unknown>): Promise<GraphRun> {
+  if (!env.SERV_API_KEY) throw new Error("SERV key missing");
+  if (!/^gr_[A-Za-z0-9_-]{6,80}$/.test(id)) throw new Error("bad graph id");
+  let last = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const t0 = Date.now();
+    try {
+      const res = await fetch(SERV_RESPONSES_URL, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.SERV_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: id, instructions: JSON.stringify(input) }),
+        signal: AbortSignal.timeout(120000),
+      });
+      const text = await res.text();
+      const runId = res.headers.get("x-openserv-request-id");
+      if (res.status === 402) throw new CreditHoldError(text.slice(0, 300));
+      if (!res.ok) { last = `HTTP ${res.status}: ${text.slice(0, 200)}`; if (res.status === 429 || res.status >= 500) { await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; } break; }
+      const body = JSON.parse(text) as { usage?: GraphRun["usage"]; output_text?: string; output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> };
+      const out = body.output_text ?? (body.output ?? []).flatMap((o) => o.content ?? []).filter((c) => c.type === "output_text").map((c) => c.text ?? "").join("");
+      const m = /\{[\s\S]*\}/.exec(out);
+      if (!m) { last = "no JSON"; continue; }
+      return { output: JSON.parse(m[0]) as Record<string, unknown>, runId, ms: Date.now() - t0, usage: body.usage ?? null };
+    } catch (e) { if (e instanceof CreditHoldError) throw e; last = (e as Error).message; }
+  }
+  throw new Error("The graph is not answering right now (" + last + ")");
 }
 
 const CALC_SYSTEM =
@@ -159,8 +213,20 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     await bump(env, `day:${day}`, 90000);
 
     try {
-      // 1. the AI proposes sums; code does them
-      const proposed = await serv(env, CALC_SYSTEM, `CLAIM: ${claim}\n\nEVIDENCE: ${evidence}`);
+      let useGraphs = Boolean(env.GRAPH_SUMS && env.GRAPH_VERDICT), fallback: string | null = null;
+      const runs: Array<{ graph: string; runId: string | null; ms: number; usage: GraphRun["usage"] }> = [];
+      // Runs a step on its graph; if OpenServ refuses the run for credit, that step (and the rest) uses the single call.
+      const step = async (name: string, id: string, input: Record<string, unknown>, single: () => Promise<Record<string, unknown>>) => {
+        if (useGraphs) {
+          try { const r = await graph(env, id, input); runs.push({ graph: name, runId: r.runId, ms: r.ms, usage: r.usage }); return r.output; }
+          catch (e) { if (!(e instanceof CreditHoldError)) throw e; useGraphs = false; fallback = `The ${name} graph was refused for credit (OpenServ holds about $10.23 per graph run), so this check used the single-call version.`; }
+        }
+        return single();
+      };
+      // 0. graph calls cannot carry SERV's guard marker, so screen the stranger's text first
+      if (useGraphs) await guard(env, claim, evidence);
+      // 1. the AI proposes sums (graph 1, or one call); code does them
+      const proposed = await step("sums", env.GRAPH_SUMS ?? "", { claim, evidence }, () => serv(env, CALC_SYSTEM, `CLAIM: ${claim}\n\nEVIDENCE: ${evidence}`));
       const rawCalcs = Array.isArray(proposed.calculations) ? (proposed.calculations as Array<{ label?: unknown; expression?: unknown }>) : [];
       const calcs: Array<{ label: string; expression: string; value: number; display: string }> = [];
       for (const c of rawCalcs.slice(0, 5)) {
@@ -168,7 +234,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         if (v !== null) calcs.push({ label: String(c.label ?? "Calculation").slice(0, 120), expression: expression.slice(0, 120), value: v, display: fmt(v) });
       }
       // 2. the AI judges, knowing the checked sums
-      const a = await serv(env, VERDICT_SYSTEM, taskText(claim, evidence, calcs) + "\n\n" + FORMAT);
+      const a = await step("verdict", env.GRAPH_VERDICT ?? "", { claim, evidence, verified_arithmetic: calcs.map((c) => ({ label: c.label, expression: c.expression, result: c.display })) }, () => serv(env, VERDICT_SYSTEM, taskText(claim, evidence, calcs) + "\n\n" + FORMAT));
       const verdict = a.verdict === "supported" ? "supported" : "not_supported";
       const assessment = { verdict, confidence: Number(a.confidence) || 0, reasoning: String(a.reasoning ?? "").slice(0, 1500), missing_or_unsupported: (Array.isArray(a.missing_or_unsupported) ? a.missing_or_unsupported : []).slice(0, 8).map((x) => String(x).slice(0, 300)) };
       // 3. the independent panel reviews the AI's answer (arrives later: the page polls /api/review)
@@ -180,7 +246,8 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         else reppoError = r.status === 402 ? "The second-opinion service is out of credits right now." : `The second-opinion service returned HTTP ${r.status}.`;
       } catch (e) { reppoError = "The second-opinion service could not be reached."; }
       const left = Math.max(0, Math.min(perIp - (await read(env, `ip:${ip}:${day}`)), perDay - (await read(env, `day:${day}`))));
-      return json({ ok: true, calcs, assessment, reppoId, reppoError, left });
+      const engine = runs.length === 2 ? "graphs" : runs.length ? "mixed" : "single-call";
+      return json({ ok: true, engine, fallback, runs, calcs, assessment, reppoId, reppoError, left });
     } catch (e) {
       if (e instanceof GuardError) return fail("SERV's safety guard blocked this text because it looks like an attempt to give the AI new instructions. Please paste only the advert's claim and its evidence.", 400);
       return fail((e as Error).message, 502);
